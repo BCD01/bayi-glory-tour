@@ -1,0 +1,2424 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1f3126">
+  <meta name="description" content="八一建军节儿童知识闯关网页游戏《八一荣光巡礼：点亮和平之路》">
+  <title>八一荣光巡礼 · 点亮和平之路</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #efe2bd;
+      --paper-light: #f8efd7;
+      --ink: #17231b;
+      --ink-soft: #344438;
+      --red: #ae2921;
+      --red-dark: #781d19;
+      --green: #2d4533;
+      --green-deep: #1c3023;
+      --gold: #c99a3b;
+      --gold-light: #efd38b;
+      --blue: #6f9aa0;
+      --shadow: rgba(23, 35, 27, 0.3);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      width: 100%;
+      min-width: 320px;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+    }
+
+    body {
+      display: grid;
+      place-items: center;
+      min-height: 100dvh;
+      background:
+        radial-gradient(circle at 18% 12%, rgba(239, 211, 139, 0.19), transparent 28%),
+        radial-gradient(circle at 78% 82%, rgba(174, 41, 33, 0.14), transparent 30%),
+        #17231b;
+      color: var(--ink);
+      font-family: "Songti SC", "STSong", "SimSun", serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body::before {
+      position: fixed;
+      inset: 0;
+      opacity: 0.15;
+      background-image:
+        repeating-linear-gradient(17deg, transparent 0 6px, rgba(239, 226, 189, 0.11) 7px 8px),
+        repeating-linear-gradient(101deg, transparent 0 13px, rgba(0, 0, 0, 0.08) 14px 15px);
+      pointer-events: none;
+      content: "";
+    }
+
+    button {
+      font: inherit;
+    }
+
+    button:focus-visible {
+      outline: 3px solid var(--gold-light);
+      outline-offset: 3px;
+    }
+
+    .game-shell {
+      position: relative;
+      width: min(540px, 100vw, calc(100dvh * 9 / 16));
+      aspect-ratio: 9 / 16;
+      max-height: 100dvh;
+      overflow: hidden;
+      background: var(--paper);
+      border: clamp(3px, 0.7vw, 7px) solid #101c15;
+      box-shadow:
+        0 0 0 2px rgba(201, 154, 59, 0.78),
+        0 0 0 7px rgba(120, 29, 25, 0.36),
+        0 26px 80px rgba(0, 0, 0, 0.55);
+      isolation: isolate;
+    }
+
+    .game-shell::before {
+      position: absolute;
+      inset: 8px;
+      z-index: 6;
+      border: 1px solid rgba(248, 239, 215, 0.38);
+      box-shadow: inset 0 0 0 2px rgba(23, 35, 27, 0.12);
+      pointer-events: none;
+      content: "";
+    }
+
+    .game-shell::after {
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      opacity: 0.16;
+      background-image:
+        radial-gradient(circle, rgba(23, 35, 27, 0.55) 0 0.45px, transparent 0.7px),
+        repeating-linear-gradient(82deg, transparent 0 10px, rgba(255, 255, 255, 0.18) 11px 12px);
+      background-size: 7px 7px, 19px 100%;
+      mix-blend-mode: multiply;
+      pointer-events: none;
+      content: "";
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      background: var(--paper);
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .top-tools {
+      position: absolute;
+      top: max(16px, env(safe-area-inset-top));
+      right: 17px;
+      z-index: 20;
+      display: flex;
+      gap: 7px;
+    }
+
+    .tool-button {
+      min-width: 58px;
+      min-height: 36px;
+      padding: 6px 10px;
+      border: 1px solid rgba(239, 211, 139, 0.75);
+      border-radius: 3px;
+      color: var(--paper-light);
+      background: rgba(28, 48, 35, 0.88);
+      box-shadow: 2px 2px 0 rgba(120, 29, 25, 0.62);
+      font-family: "Kaiti SC", "STKaiti", "KaiTi", serif;
+      font-size: clamp(12px, 2.7vw, 14px);
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      transition: transform 120ms ease, background 120ms ease;
+    }
+
+    .tool-button:hover {
+      background: rgba(120, 29, 25, 0.92);
+      transform: translateY(-1px);
+    }
+
+    .tool-button:active {
+      box-shadow: 1px 1px 0 rgba(120, 29, 25, 0.62);
+      transform: translate(1px, 1px);
+    }
+
+    .tool-button[hidden] {
+      display: none;
+    }
+
+    .screen {
+      position: absolute;
+      inset: 0;
+      z-index: 10;
+      display: grid;
+      place-items: center;
+      padding: clamp(22px, 6vw, 42px);
+      background: rgba(18, 32, 23, 0.34);
+      backdrop-filter: blur(1.5px);
+      -webkit-backdrop-filter: blur(1.5px);
+      overflow: auto;
+      overscroll-behavior: contain;
+    }
+
+    .screen[hidden] {
+      display: none;
+    }
+
+    .screen--title {
+      align-items: end;
+      padding-top: 86px;
+      background:
+        linear-gradient(to bottom, rgba(28, 48, 35, 0.06), rgba(23, 35, 27, 0.2) 47%, rgba(23, 35, 27, 0.8));
+    }
+
+    .title-card {
+      width: 100%;
+      padding: 25px 22px 22px;
+      color: var(--paper-light);
+      background: rgba(28, 48, 35, 0.93);
+      border: 1px solid rgba(239, 211, 139, 0.58);
+      box-shadow:
+        inset 0 0 0 4px rgba(23, 35, 27, 0.36),
+        8px 8px 0 rgba(120, 29, 25, 0.72),
+        0 18px 42px rgba(0, 0, 0, 0.32);
+      text-align: center;
+      animation: card-arrive 650ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    }
+
+    @keyframes card-arrive {
+      from { opacity: 0; transform: translateY(24px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .eyebrow {
+      margin: 0 0 9px;
+      color: var(--gold-light);
+      font-family: "Kaiti SC", "STKaiti", "KaiTi", serif;
+      font-size: clamp(13px, 3.1vw, 16px);
+      letter-spacing: 0.35em;
+    }
+
+    h1,
+    h2,
+    h3,
+    p {
+      margin-top: 0;
+    }
+
+    h1 {
+      margin-bottom: 4px;
+      color: var(--paper-light);
+      font-family: "Kaiti SC", "STKaiti", "KaiTi", serif;
+      font-size: clamp(34px, 9.2vw, 55px);
+      font-weight: 900;
+      line-height: 1.02;
+      letter-spacing: 0.05em;
+      text-shadow: 3px 3px 0 var(--red-dark);
+    }
+
+    .subtitle {
+      margin-bottom: 17px;
+      color: var(--gold-light);
+      font-family: "Kaiti SC", "STKaiti", "KaiTi", serif;
+      font-size: clamp(17px, 4.5vw, 23px);
+      letter-spacing: 0.17em;
+    }
+
+    .title-rule {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0 auto 15px;
+      color: var(--paper);
+      font-size: clamp(12px, 3vw, 15px);
+    }
+
+    .title-rule::before,
+    .title-rule::after {
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold));
+      content: "";
+    }
+
+    .title-rule::after {
+      background: linear-gradient(90deg, var(--gold), transparent);
+    }
+
+    .button-stack {
+      display: grid;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .button-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .primary-button,
+    .secondary-button,
+    .answer-button {
+      position: relative;
+      min-height: 48px;
+      padding: 11px 15px;
+      border: 1px solid var(--ink);
+      border-radius: 2px;
+      font-family: "Kaiti SC", "STKaiti", "KaiTi", serif;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      transition: transform 120ms ease, box-shadow 120ms ease, color 120ms ease, background 120ms ease;
+    }
+
+    .primary-button {
+      color: var(--paper-light);
+      background: var(--red);
+      box-shadow: 4px 4px 0 var(--red-dark);
+      font-size: clamp(17px, 4.4vw, 22px);
+    }
+
+    .primary-button:hover {
+      background: #c2372d;
+      transform: translateY(-1px);
+    }
+
+    .primary-button:active,
+    .secondary-button:active,
+    .answer-button:active {
+      box-shadow: 1px 1px 0 var(--ink);
+      transform: translate(2px, 2px);
+    }
+
+    .secondary-button {
+      color: var(--ink);
+      background: var(--paper-light);
+      box-shadow: 3px 3px 0 rgba(23, 35, 27, 0.78);
+      font-size: clamp(14px, 3.5vw, 17px);
+    }
+
+    .secondary-button:hover {
+      color: var(--red-dark);
+      background: #fff7e4;
+    }
+
+    .record-line {
+      margin: 14px 0 0;
+      color: rgba(248, 239, 215, 0.72);
+      font-size: clamp(12px, 3vw, 14px);
+    }
+
+    .paper-panel {
+      position: relative;
+      width: 100%;
+      max-height: min(820px, calc(100dvh - 46px));
+      padding: clamp(24px, 6vw, 36px);
+      overflow: auto;
+      background:
+        linear-gradient(rgba(248, 239, 215, 0.92), rgba(239, 226, 189, 0.96)),
+        var(--paper);
+      border: 2px solid var(--ink);
+      box-shadow:
+        inset 0 0 0 5px rgba(174, 41, 33, 0.14),
+        8px 8px 0 rgba(120, 29, 25, 0.78),
+        0 20px 52px rgba(0, 0, 0, 0.35);
+    }
+
+    .paper-panel::before,
+    .paper-panel::after {
+      position: absolute;
+      width: 38px;
+      height: 38px;
+      border-color: var(--red);
+      opacity: 0.75;
+      pointer-events: none;
+      content: "";
+    }
+
+    .paper-panel::before {
+      top: 10px;
+      left: 10px;
+      border-top: 3px solid;
+      border-left: 3px solid;
+    }
+
+    .paper-panel::after {
+      right: 10px;
+      bottom: 10px;
+      border-right: 3px solid;
+      border-bottom: 3px solid;
+    }
+
+    .panel-kicker {
+      margin-bottom: 8px;
+      color: var(--red-dark);
+      font-family: "Kaiti SC", "STKaiti", "KaiTi", serif;
+      font-size: clamp(13px, 3.2vw, 16px);
+      font-weight: 700;
+      letter-spacing: 0.24em;
+    }
+
+    .paper-panel h2 {
+      margin-bottom: 12px;
+      color: var(--green-deep);
+      font-family: "Kaiti SC", "STKaiti", "KaiTi", serif;
+      font-size: clamp(27px, 7vw, 40px);
+      line-height: 1.12;
+    }
+
+    .paper-panel h3 {
+      color: var(--red-dark);
+      font-family: "Kaiti SC", "STKaiti", "KaiTi", serif;
+      font-size: clamp(18px, 4.8vw, 24px);
+    }
+
+    .paper-panel p,
+    .paper-panel li {
+      color: var(--ink-soft);
+      font-size: clamp(14px, 3.6vw, 17px);
+      line-height: 1.65;
+    }
+
+    .tutorial-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 19px 0;
+    }
+
+    .tutorial-step {
+      min-width: 0;
+      padding: 13px 7px 11px;
+      background: rgba(45, 69, 51, 0.08);
+      border: 1px solid rgba(45, 69, 51, 0.28);
+      text-align: center;
+    }
+
+    .tutorial-mark {
+      position: relative;
+      width: 39px;
+      height: 39px;
+      margin: 0 auto 9px;
+      background: var(--red);
+      clip-path: polygon(50% 0, 61% 34%, 98% 35%, 68% 56%, 79% 92%, 50% 71%, 21% 92%, 32% 56%, 2% 35%, 39% 34%);
+    }
+
+    .tutorial-step strong {
+      display: block;
+      margin-bottom: 3px;
+      color: var(--green-deep);
+      font-family: "Kaiti SC", "STKaiti", "KaiTi", serif;
+      font-size: clamp(14px, 3.5vw, 17px);
+    }
+
+    .tutorial-step span {
+      display: block;
+      color: var(--ink-soft);
+      font-size: clamp(11px, 2.8vw, 13px);
+      line-height: 1.4;
+    }
+
+    .quiz-progress {
+      display: flex;
+      gap: 6px;
+      margin: 14px 0 20px;
+    }
+
+    .quiz-progress span {
+      flex: 1;
+      height: 5px;
+      background: rgba(45, 69, 51, 0.15);
+      border: 1px solid rgba(45, 69, 51, 0.28);
+    }
+
+    .quiz-progress span.active,
+    .quiz-progress span.done {
+      background: var(--red);
+    }
+
+    .answer-list {
+      display: grid;
+      gap: 10px;
+      margin: 20px 0;
+    }
+
+    .answer-button {
+      width: 100%;
+      color: var(--ink);
+      background: rgba(255, 249, 232, 0.84);
+      box-shadow: 3px 3px 0 rgba(23, 35, 27, 0.66);
+      font-family: "Songti SC", "STSong", "SimSun", serif;
+      font-size: clamp(14px, 3.6vw, 17px);
+      font-weight: 700;
+      text-align: left;
+    }
+
+    .answer-button:hover:not(:disabled) {
+      border-color: var(--red);
+      color: var(--red-dark);
+      background: #fff8e6;
+    }
+
+    .answer-button.wrong {
+      color: #6d6157;
+      background: #d8cdb7;
+      border-style: dashed;
+      box-shadow: none;
+    }
+
+    .answer-button.correct {
+      color: var(--paper-light);
+      background: var(--green);
+      box-shadow: 3px 3px 0 var(--green-deep);
+    }
+
+    .answer-button:disabled {
+      cursor: default;
+    }
+
+    .quiz-feedback {
+      min-height: 54px;
+      margin: 0 0 16px;
+      padding: 10px 12px;
+      color: var(--ink-soft);
+      background: rgba(201, 154, 59, 0.12);
+      border-left: 4px solid var(--gold);
+      font-size: clamp(13px, 3.4vw, 16px);
+      line-height: 1.55;
+    }
+
+    .quiz-feedback.success {
+      background: rgba(45, 69, 51, 0.11);
+      border-left-color: var(--green);
+    }
+
+    .quiz-feedback.error {
+      background: rgba(174, 41, 33, 0.08);
+      border-left-color: var(--red);
+    }
+
+    .medal-display {
+      position: relative;
+      display: grid;
+      place-items: center;
+      width: clamp(138px, 35vw, 180px);
+      aspect-ratio: 1;
+      margin: 4px auto 17px;
+      border: 7px double var(--gold);
+      border-radius: 50%;
+      color: var(--paper-light);
+      background:
+        radial-gradient(circle, var(--red) 0 48%, var(--red-dark) 49% 66%, var(--gold) 67% 72%, var(--green-deep) 73%);
+      box-shadow: 0 10px 0 rgba(120, 29, 25, 0.22), 0 17px 30px rgba(23, 35, 27, 0.28);
+    }
+
+    .medal-display::before,
+    .medal-display::after {
+      position: absolute;
+      bottom: -36px;
+      width: 38px;
+      height: 62px;
+      background: var(--red);
+      clip-path: polygon(0 0, 100% 0, 82% 100%, 50% 78%, 18% 100%);
+      content: "";
+    }
+
+    .medal-display::before {
+      left: 28px;
+      transform: rotate(10deg);
+    }
+
+    .medal-display::after {
+      right: 28px;
+      transform: rotate(-10deg);
+    }
+
+    .medal-number {
+      z-index: 1;
+      font-family: "Kaiti SC", "STKaiti", "KaiTi", serif;
+      font-size: clamp(38px, 10vw, 54px);
+      font-weight: 900;
+      letter-spacing: -0.08em;
+      text-shadow: 2px 2px 0 var(--red-dark);
+    }
+
+    .stars {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin: 22px 0 12px;
+    }
+
+    .star-shape {
+      width: clamp(28px, 7vw, 36px);
+      aspect-ratio: 1;
+      background: rgba(45, 69, 51, 0.18);
+      clip-path: polygon(50% 0, 61% 34%, 98% 35%, 68% 56%, 79% 92%, 50% 71%, 21% 92%, 32% 56%, 2% 35%, 39% 34%);
+      transform: rotate(-4deg);
+    }
+
+    .star-shape.active {
+      background: var(--gold);
+      filter: drop-shadow(2px 2px 0 var(--red-dark));
+      animation: stamp-in 420ms cubic-bezier(0.2, 1.4, 0.4, 1) both;
+    }
+
+    .star-shape:nth-child(2) { animation-delay: 120ms; }
+    .star-shape:nth-child(3) { animation-delay: 240ms; }
+
+    @keyframes stamp-in {
+      from { opacity: 0; transform: scale(1.8) rotate(15deg); }
+      to { opacity: 1; transform: scale(1) rotate(-4deg); }
+    }
+
+    .result-score {
+      margin-bottom: 7px;
+      color: var(--red-dark);
+      font-family: "Kaiti SC", "STKaiti", "KaiTi", serif;
+      font-size: clamp(27px, 7vw, 38px);
+      font-weight: 900;
+      text-align: center;
+    }
+
+    .result-summary {
+      margin-bottom: 18px;
+      padding: 10px;
+      background: rgba(45, 69, 51, 0.08);
+      border-top: 1px solid rgba(45, 69, 51, 0.3);
+      border-bottom: 1px solid rgba(45, 69, 51, 0.3);
+      text-align: center;
+    }
+
+    .knowledge-list {
+      display: grid;
+      gap: 10px;
+      margin: 17px 0 20px;
+    }
+
+    .knowledge-card {
+      position: relative;
+      padding: 14px 14px 14px 58px;
+      background: rgba(255, 249, 232, 0.72);
+      border: 1px solid rgba(45, 69, 51, 0.32);
+    }
+
+    .knowledge-card::before {
+      position: absolute;
+      top: 15px;
+      left: 15px;
+      display: grid;
+      place-items: center;
+      width: 31px;
+      height: 31px;
+      color: var(--paper-light);
+      background: var(--red);
+      border-radius: 50%;
+      font-family: "Kaiti SC", "STKaiti", "KaiTi", serif;
+      font-weight: 900;
+      content: attr(data-number);
+    }
+
+    .knowledge-card.locked {
+      opacity: 0.48;
+      filter: grayscale(0.8);
+    }
+
+    .knowledge-card h3 {
+      margin: 0 0 5px;
+      font-size: clamp(17px, 4.2vw, 21px);
+    }
+
+    .knowledge-card p {
+      margin: 0;
+      font-size: clamp(12px, 3.2vw, 15px);
+      line-height: 1.5;
+    }
+
+    .pause-seal {
+      display: grid;
+      place-items: center;
+      width: 82px;
+      height: 82px;
+      margin: 0 auto 16px;
+      color: var(--paper-light);
+      background: var(--red);
+      border: 5px double var(--paper-light);
+      border-radius: 50%;
+      font-family: "Kaiti SC", "STKaiti", "KaiTi", serif;
+      font-size: 25px;
+      font-weight: 900;
+      transform: rotate(-5deg);
+      box-shadow: 4px 5px 0 var(--red-dark);
+    }
+
+    .compact-panel {
+      max-width: 420px;
+      text-align: center;
+    }
+
+    .confirm-screen {
+      z-index: 40;
+      background: rgba(10, 20, 14, 0.72);
+    }
+
+    .confirm-screen .paper-panel {
+      max-width: 420px;
+      text-align: center;
+    }
+
+    .no-script {
+      position: fixed;
+      inset: 0;
+      z-index: 99;
+      display: grid;
+      place-items: center;
+      padding: 28px;
+      color: var(--paper-light);
+      background: var(--green-deep);
+      text-align: center;
+    }
+
+    @media (max-height: 700px) {
+      .screen {
+        align-items: start;
+        padding-top: 22px;
+      }
+
+      .screen--title {
+        align-items: end;
+      }
+
+      .title-card {
+        padding-top: 18px;
+      }
+
+      h1 {
+        font-size: 35px;
+      }
+
+      .medal-display {
+        width: 112px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="game-shell" aria-label="八一荣光巡礼游戏区域">
+    <canvas
+      id="gameCanvas"
+      width="540"
+      height="960"
+      tabindex="-1"
+      role="img"
+      aria-label="八一荣光巡礼：控制巡礼号切换三条道路，收集纪念徽章与救援物资，避开道路障碍"
+    ></canvas>
+
+    <div class="top-tools" aria-label="游戏快捷设置">
+      <button id="soundButton" class="tool-button" type="button" aria-label="关闭声音">声音：开</button>
+      <button id="pauseButton" class="tool-button" type="button" aria-label="暂停巡礼" hidden>暂停</button>
+    </div>
+
+    <section id="titleScreen" class="screen screen--title" aria-labelledby="gameTitle">
+      <div class="title-card">
+        <p class="eyebrow">八一主题知识闯关</p>
+        <h1 id="gameTitle">八一荣光巡礼</h1>
+        <p class="subtitle">点亮和平之路</p>
+        <div class="title-rule">向守护和平与人民的人致敬</div>
+        <div class="button-stack">
+          <button id="startButton" class="primary-button" type="button">开始巡礼</button>
+          <div class="button-row">
+            <button id="titleReviewButton" class="secondary-button" type="button">知识回顾</button>
+            <button id="clearButton" class="secondary-button" type="button">清除记录</button>
+          </div>
+        </div>
+        <p id="bestScoreLine" class="record-line">最佳荣光值：0</p>
+      </div>
+    </section>
+
+    <section id="tutorialScreen" class="screen" aria-labelledby="tutorialTitle" hidden>
+      <div class="paper-panel">
+        <p class="panel-kicker">巡礼手册</p>
+        <h2 id="tutorialTitle">三条道路，一路荣光</h2>
+        <p>驾驶没有武器的“巡礼号”，收集历史星火、救援物资与和平之光。碰到障碍只会少量扣分，不会淘汰。</p>
+        <div class="tutorial-grid" aria-label="游戏操作说明">
+          <div class="tutorial-step">
+            <div class="tutorial-mark" aria-hidden="true"></div>
+            <strong>切换道路</strong>
+            <span>方向键、A/D<br>或点按三车道</span>
+          </div>
+          <div class="tutorial-step">
+            <div class="tutorial-mark" aria-hidden="true"></div>
+            <strong>收集荣光</strong>
+            <span>徽章与物资<br>每件加10分</span>
+          </div>
+          <div class="tutorial-step">
+            <div class="tutorial-mark" aria-hidden="true"></div>
+            <strong>完成问答</strong>
+            <span>答错可重选<br>人人能通关</span>
+          </div>
+        </div>
+        <p><strong>小提示：</strong>手机上左右滑动也能换道；空格键可以暂停。</p>
+        <div class="button-stack">
+          <button id="departButton" class="primary-button" type="button">出发，点亮第一站</button>
+          <button id="tutorialBackButton" class="secondary-button" type="button">返回封面</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="quizScreen" class="screen" aria-labelledby="quizTitle" hidden>
+      <div class="paper-panel">
+        <p id="quizKicker" class="panel-kicker">第一站 · 荣光知识卡</p>
+        <h2 id="quizTitle">巡礼问答</h2>
+        <div id="quizProgress" class="quiz-progress" aria-label="问答进度"></div>
+        <h3 id="quizQuestion">题目</h3>
+        <div id="answerList" class="answer-list" role="group" aria-label="答案选项"></div>
+        <p id="quizFeedback" class="quiz-feedback" role="status">选择你认为正确的答案。</p>
+        <button id="quizContinueButton" class="primary-button" type="button" hidden>继续巡礼</button>
+      </div>
+    </section>
+
+    <section id="pauseScreen" class="screen" aria-labelledby="pauseTitle" hidden>
+      <div class="paper-panel compact-panel">
+        <div class="pause-seal" aria-hidden="true">稍候</div>
+        <h2 id="pauseTitle">巡礼暂停</h2>
+        <p>山河长卷已暂时停下。准备好后，继续点亮前方道路。</p>
+        <div class="button-stack">
+          <button id="resumeButton" class="primary-button" type="button">继续巡礼</button>
+          <button id="pauseRestartButton" class="secondary-button" type="button">重新开始</button>
+          <button id="pauseHomeButton" class="secondary-button" type="button">返回封面</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="resultsScreen" class="screen" aria-labelledby="resultsTitle" hidden>
+      <div class="paper-panel">
+        <p class="panel-kicker">巡礼完成 · 荣光留存</p>
+        <div class="medal-display" aria-hidden="true"><span class="medal-number">八一</span></div>
+        <div id="resultStars" class="stars" aria-label="荣光纪念章等级"></div>
+        <h2 id="resultsTitle" style="text-align:center">荣光纪念章</h2>
+        <p id="resultScore" class="result-score">荣光值 0</p>
+        <p id="resultSummary" class="result-summary">收集 0 件 · 碰撞 0 次 · 首次答对 0/3</p>
+        <p id="resultMessage" style="text-align:center">每一次守护，都让和平之路更加明亮。</p>
+        <div class="button-stack">
+          <button id="replayButton" class="primary-button" type="button">重新巡礼</button>
+          <div class="button-row">
+            <button id="resultReviewButton" class="secondary-button" type="button">知识回顾</button>
+            <button id="resultHomeButton" class="secondary-button" type="button">返回封面</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="reviewScreen" class="screen" aria-labelledby="reviewTitle" hidden>
+      <div class="paper-panel">
+        <p class="panel-kicker">荣光知识册</p>
+        <h2 id="reviewTitle">三站巡礼记忆</h2>
+        <p>完成每一站的知识问答，就能把对应卡片收入知识册。</p>
+        <div id="knowledgeList" class="knowledge-list"></div>
+        <button id="reviewCloseButton" class="primary-button" type="button">返回</button>
+      </div>
+    </section>
+
+    <section id="confirmScreen" class="screen confirm-screen" aria-labelledby="confirmTitle" hidden>
+      <div class="paper-panel">
+        <p class="panel-kicker">请确认</p>
+        <h2 id="confirmTitle">清除巡礼记录？</h2>
+        <p>最佳荣光值、声音设置和已经点亮的知识卡都会恢复到初始状态。</p>
+        <div class="button-row">
+          <button id="confirmClearButton" class="primary-button" type="button">确认清除</button>
+          <button id="cancelClearButton" class="secondary-button" type="button">暂不清除</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <noscript><div class="no-script">请启用 JavaScript 后开始八一荣光巡礼。</div></noscript>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const W = 540;
+      const H = 960;
+      const STEP = 1 / 60;
+      const MAX_DPR = 2;
+      const STORAGE_KEY = "bayi_glory_tour_v1_state";
+      const PLAYER_Y = 792;
+      const ROAD_TOP = 204;
+      const ROAD_BOTTOM = 920;
+      const LANE_X = [150, 270, 390];
+      const FAST_TEST_MODE = new URLSearchParams(window.location.search).get("test") === "1";
+
+      const COLORS = {
+        paper: "#efe2bd",
+        paperLight: "#f8efd7",
+        ink: "#17231b",
+        inkSoft: "#344438",
+        red: "#ae2921",
+        redDark: "#781d19",
+        green: "#2d4533",
+        greenDeep: "#1c3023",
+        gold: "#c99a3b",
+        goldLight: "#efd38b",
+        blue: "#6f9aa0",
+        blueDark: "#496f74"
+      };
+
+      const CHAPTERS = [
+        {
+          title: "红色起点",
+          kicker: "第一站",
+          subtitle: "收集星火与时间徽章",
+          duration: FAST_TEST_MODE ? 2.4 : 30,
+          speed: 255,
+          interval: 0.82,
+          target: 10,
+          collectibles: ["spark", "date1927", "spark", "date8", "spark", "date1"],
+          hazards: ["stone", "puddle", "barrier"],
+          question: "中国人民解放军建军节是每年的哪一天？",
+          answers: ["7月1日", "8月1日", "10月1日"],
+          correct: 1,
+          explanation: "每年8月1日是中国人民解放军建军节。八一，既是日期，也是一份值得铭记的荣光。",
+          cardTitle: "八一建军节",
+          cardText: "中国人民解放军建军节是每年的8月1日。"
+        },
+        {
+          title: "守护山河",
+          kicker: "第二站",
+          subtitle: "把救援物资送往需要的地方",
+          duration: FAST_TEST_MODE ? 2.4 : 30,
+          speed: 285,
+          interval: 0.74,
+          target: 12,
+          collectibles: ["water", "medical", "tent"],
+          hazards: ["stone", "puddle", "barrier"],
+          question: "八一建军节与下面哪一历史事件有密切联系？",
+          answers: ["1927年南昌起义", "1919年五四运动", "1978年改革开放"],
+          correct: 0,
+          explanation: "1927年8月1日，南昌起义爆发。八一建军节与这一重要历史事件有着密切联系。",
+          cardTitle: "红色起点",
+          cardText: "八一建军节与1927年8月1日爆发的南昌起义有密切联系。"
+        },
+        {
+          title: "和平之光",
+          kicker: "第三站",
+          subtitle: "迎着风雨，点亮和平之路",
+          duration: FAST_TEST_MODE ? 2.4 : 30,
+          speed: 315,
+          interval: 0.67,
+          target: 14,
+          collectibles: ["dove", "sprout", "sun"],
+          hazards: ["storm", "puddle", "barrier"],
+          question: "人民子弟兵在和平时期也会参加哪类任务？",
+          answers: ["抢险救灾与应急救援", "破坏道路与水源", "浪费救援物资"],
+          correct: 0,
+          explanation: "抢险救灾、应急救援等任务守护着人民的生命财产安全，也让和平生活更加安稳。",
+          cardTitle: "守护与和平",
+          cardText: "抢险救灾、应急救援也是守护人民、珍爱和平的重要行动。"
+        }
+      ];
+
+      const canvas = document.getElementById("gameCanvas");
+      const ctx = canvas.getContext("2d", { alpha: false });
+      const screens = {
+        title: document.getElementById("titleScreen"),
+        tutorial: document.getElementById("tutorialScreen"),
+        quiz: document.getElementById("quizScreen"),
+        pause: document.getElementById("pauseScreen"),
+        results: document.getElementById("resultsScreen"),
+        review: document.getElementById("reviewScreen"),
+        confirm: document.getElementById("confirmScreen")
+      };
+
+      const soundButton = document.getElementById("soundButton");
+      const pauseButton = document.getElementById("pauseButton");
+      const bestScoreLine = document.getElementById("bestScoreLine");
+      const quizKicker = document.getElementById("quizKicker");
+      const quizProgress = document.getElementById("quizProgress");
+      const quizQuestion = document.getElementById("quizQuestion");
+      const answerList = document.getElementById("answerList");
+      const quizFeedback = document.getElementById("quizFeedback");
+      const quizContinueButton = document.getElementById("quizContinueButton");
+      const knowledgeList = document.getElementById("knowledgeList");
+
+      let saved = loadSavedState();
+      let pixelRatio = 1;
+      let lastTime = performance.now();
+      let accumulator = 0;
+      let idleTime = 0;
+      let audioContext = null;
+      let previousScreen = "title";
+      let pointerStart = null;
+
+      const paperSpecks = Array.from({ length: 170 }, (_, index) => ({
+        x: (index * 83 + 17) % W,
+        y: (index * 137 + 29) % H,
+        r: 0.35 + ((index * 7) % 11) / 12,
+        a: 0.025 + ((index * 13) % 9) / 220
+      }));
+
+      const distantBirds = Array.from({ length: 9 }, (_, index) => ({
+        x: 46 + ((index * 71) % 440),
+        y: 104 + ((index * 47) % 180),
+        phase: index * 0.74,
+        scale: 0.6 + (index % 4) * 0.13
+      }));
+
+      const game = {
+        mode: "title",
+        chapter: 0,
+        chapterTime: 0,
+        scroll: 0,
+        score: 0,
+        hits: 0,
+        collected: 0,
+        chapterCollected: 0,
+        quizFirstCorrect: 0,
+        quizHadWrong: false,
+        spawnTimer: 0,
+        wave: 0,
+        bannerTime: 0,
+        shake: 0,
+        flash: 0,
+        objects: [],
+        particles: [],
+        floats: [],
+        player: {
+          lane: 1,
+          x: LANE_X[1],
+          targetX: LANE_X[1],
+          invulnerable: 0,
+          lean: 0
+        },
+        statsByChapter: [0, 0, 0]
+      };
+
+      function loadSavedState() {
+        const fallback = { best: 0, sound: true, unlocked: [] };
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return fallback;
+          const parsed = JSON.parse(raw);
+          return {
+            best: Number.isFinite(parsed.best) ? Math.max(0, parsed.best) : 0,
+            sound: typeof parsed.sound === "boolean" ? parsed.sound : true,
+            unlocked: Array.isArray(parsed.unlocked)
+              ? parsed.unlocked.filter(value => Number.isInteger(value) && value >= 0 && value < CHAPTERS.length)
+              : []
+          };
+        } catch (error) {
+          return fallback;
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+        } catch (error) {
+          // The game remains fully playable if browser storage is unavailable.
+        }
+      }
+
+      function setupCanvas() {
+        pixelRatio = Math.min(window.devicePixelRatio || 1, MAX_DPR);
+        canvas.width = Math.round(W * pixelRatio);
+        canvas.height = Math.round(H * pixelRatio);
+        ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+        ctx.imageSmoothingEnabled = true;
+      }
+
+      function showOnly(name) {
+        Object.entries(screens).forEach(([key, element]) => {
+          element.hidden = key !== name;
+        });
+      }
+
+      function hideAllScreens() {
+        Object.values(screens).forEach(element => {
+          element.hidden = true;
+        });
+      }
+
+      function updateToolButtons() {
+        const soundOn = saved.sound;
+        soundButton.textContent = soundOn ? "声音：开" : "声音：关";
+        soundButton.setAttribute("aria-label", soundOn ? "关闭声音" : "开启声音");
+        pauseButton.hidden = game.mode !== "playing";
+      }
+
+      function ensureAudio() {
+        if (!saved.sound) return;
+        if (!audioContext) {
+          const AudioCtor = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtor) return;
+          audioContext = new AudioCtor();
+        }
+        if (audioContext.state === "suspended") {
+          audioContext.resume().catch(() => {});
+        }
+      }
+
+      function playTone(frequency, duration, options = {}) {
+        if (!saved.sound) return;
+        ensureAudio();
+        if (!audioContext) return;
+
+        const start = audioContext.currentTime + (options.delay || 0);
+        const oscillator = audioContext.createOscillator();
+        const gain = audioContext.createGain();
+        oscillator.type = options.type || "sine";
+        oscillator.frequency.setValueAtTime(frequency, start);
+        if (options.endFrequency) {
+          oscillator.frequency.exponentialRampToValueAtTime(Math.max(30, options.endFrequency), start + duration);
+        }
+        gain.gain.setValueAtTime(0.0001, start);
+        gain.gain.exponentialRampToValueAtTime(options.volume || 0.09, start + 0.018);
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+        oscillator.connect(gain);
+        gain.connect(audioContext.destination);
+        oscillator.start(start);
+        oscillator.stop(start + duration + 0.03);
+      }
+
+      function soundEffect(name) {
+        if (!saved.sound) return;
+        if (name === "collect") {
+          playTone(620, 0.12, { type: "triangle", volume: 0.075, endFrequency: 880 });
+          playTone(930, 0.13, { type: "sine", volume: 0.045, delay: 0.07 });
+        } else if (name === "hit") {
+          playTone(130, 0.2, { type: "sawtooth", volume: 0.055, endFrequency: 70 });
+        } else if (name === "page") {
+          playTone(310, 0.09, { type: "triangle", volume: 0.04, endFrequency: 390 });
+        } else if (name === "correct") {
+          [440, 554, 660].forEach((frequency, index) => {
+            playTone(frequency, 0.22, { type: "triangle", volume: 0.06, delay: index * 0.11 });
+          });
+        } else if (name === "wrong") {
+          playTone(260, 0.16, { type: "triangle", volume: 0.05, endFrequency: 215 });
+        } else if (name === "chapter") {
+          playTone(92, 0.26, { type: "sine", volume: 0.12, endFrequency: 58 });
+          playTone(138, 0.32, { type: "sine", volume: 0.085, delay: 0.16, endFrequency: 82 });
+        } else if (name === "finish") {
+          [392, 494, 587, 784].forEach((frequency, index) => {
+            playTone(frequency, 0.34, { type: "triangle", volume: 0.06, delay: index * 0.14 });
+          });
+        }
+      }
+
+      function toggleSound() {
+        saved.sound = !saved.sound;
+        saveState();
+        updateToolButtons();
+        if (saved.sound) {
+          ensureAudio();
+          soundEffect("page");
+        }
+      }
+
+      function goTitle() {
+        game.mode = "title";
+        game.objects = [];
+        game.particles = [];
+        game.floats = [];
+        game.player.lane = 1;
+        game.player.x = LANE_X[1];
+        game.player.targetX = LANE_X[1];
+        showOnly("title");
+        bestScoreLine.textContent = `最佳荣光值：${saved.best}`;
+        updateToolButtons();
+      }
+
+      function showTutorial() {
+        ensureAudio();
+        soundEffect("page");
+        game.mode = "tutorial";
+        showOnly("tutorial");
+        updateToolButtons();
+        document.getElementById("departButton").focus();
+      }
+
+      function startGame() {
+        ensureAudio();
+        game.score = 0;
+        game.hits = 0;
+        game.collected = 0;
+        game.quizFirstCorrect = 0;
+        game.statsByChapter = [0, 0, 0];
+        game.scroll = 0;
+        game.player.lane = 1;
+        game.player.x = LANE_X[1];
+        game.player.targetX = LANE_X[1];
+        game.player.invulnerable = 0;
+        startChapter(0);
+      }
+
+      function startChapter(index) {
+        game.chapter = index;
+        game.chapterTime = 0;
+        game.chapterCollected = 0;
+        game.spawnTimer = 0.35;
+        game.wave = 0;
+        game.bannerTime = 3.15;
+        game.objects = [];
+        game.particles = [];
+        game.floats = [];
+        game.mode = "playing";
+        game.player.invulnerable = 0;
+        hideAllScreens();
+        soundEffect("chapter");
+        updateToolButtons();
+        lastTime = performance.now();
+        accumulator = 0;
+      }
+
+      function movePlayer(direction) {
+        if (game.mode !== "playing") return;
+        const nextLane = Math.max(0, Math.min(2, game.player.lane + direction));
+        if (nextLane === game.player.lane) return;
+        game.player.lane = nextLane;
+        game.player.targetX = LANE_X[nextLane];
+        game.player.lean = direction * 1.1;
+        playTone(220, 0.055, { type: "triangle", volume: 0.022, endFrequency: 265 });
+      }
+
+      function selectLane(lane) {
+        if (game.mode !== "playing") return;
+        const clamped = Math.max(0, Math.min(2, lane));
+        if (clamped === game.player.lane) return;
+        const direction = Math.sign(clamped - game.player.lane);
+        game.player.lane = clamped;
+        game.player.targetX = LANE_X[clamped];
+        game.player.lean = direction * 1.1;
+        playTone(220, 0.055, { type: "triangle", volume: 0.022, endFrequency: 265 });
+      }
+
+      function pauseGame() {
+        if (game.mode !== "playing") return;
+        game.mode = "paused";
+        showOnly("pause");
+        updateToolButtons();
+        document.getElementById("resumeButton").focus();
+      }
+
+      function resumeGame() {
+        if (game.mode !== "paused") return;
+        game.mode = "playing";
+        hideAllScreens();
+        updateToolButtons();
+        lastTime = performance.now();
+        accumulator = 0;
+      }
+
+      function spawnWave() {
+        const chapter = CHAPTERS[game.chapter];
+        const collectLane = Math.floor(Math.random() * 3);
+        const collectType = chapter.collectibles[game.wave % chapter.collectibles.length];
+        game.objects.push(createObject("collectible", collectType, collectLane));
+
+        const hazardChance = 0.52 + game.chapter * 0.1;
+        if (Math.random() < hazardChance) {
+          const possible = [0, 1, 2].filter(lane => lane !== collectLane);
+          const hazardLane = possible[Math.floor(Math.random() * possible.length)];
+          const hazardType = chapter.hazards[game.wave % chapter.hazards.length];
+          const hazard = createObject("hazard", hazardType, hazardLane);
+          hazard.y -= 8;
+          game.objects.push(hazard);
+        }
+
+        if (game.chapter === 2 && game.wave > 5 && game.wave % 7 === 0) {
+          const emptyLane = [0, 1, 2].find(lane => lane !== collectLane && !game.objects.some(object => object.y < 170 && object.lane === lane));
+          if (Number.isInteger(emptyLane)) {
+            const hazard = createObject("hazard", "storm", emptyLane);
+            hazard.y -= 22;
+            game.objects.push(hazard);
+          }
+        }
+
+        game.wave += 1;
+      }
+
+      function createObject(kind, type, lane) {
+        return {
+          kind,
+          type,
+          lane,
+          x: LANE_X[lane],
+          y: 166,
+          age: 0,
+          spin: Math.random() * Math.PI * 2,
+          bob: Math.random() * Math.PI * 2,
+          radius: kind === "collectible" ? 26 : 31,
+          removed: false
+        };
+      }
+
+      function update(dt) {
+        idleTime += dt;
+        if (game.mode !== "playing") return;
+
+        const chapter = CHAPTERS[game.chapter];
+        game.chapterTime += dt;
+        game.scroll += chapter.speed * dt;
+        game.bannerTime = Math.max(0, game.bannerTime - dt);
+        game.shake = Math.max(0, game.shake - dt);
+        game.flash = Math.max(0, game.flash - dt);
+        game.player.invulnerable = Math.max(0, game.player.invulnerable - dt);
+        game.player.x += (game.player.targetX - game.player.x) * Math.min(1, dt * 13);
+        game.player.lean += (0 - game.player.lean) * Math.min(1, dt * 6);
+
+        game.spawnTimer -= dt;
+        if (game.spawnTimer <= 0 && game.chapterTime < chapter.duration - 2.4) {
+          spawnWave();
+          const tempoWobble = (game.wave % 3) * 0.028;
+          game.spawnTimer += chapter.interval + tempoWobble;
+        }
+
+        for (const object of game.objects) {
+          object.age += dt;
+          object.y += chapter.speed * dt;
+          object.spin += dt * (object.kind === "collectible" ? 1.5 : 0.35);
+
+          const dx = object.x - game.player.x;
+          const dy = object.y - PLAYER_Y;
+          const hitDistance = object.kind === "collectible" ? 43 : 48;
+          if (!object.removed && Math.abs(dx) < hitDistance && Math.abs(dy) < 47) {
+            if (object.kind === "collectible") {
+              collectObject(object);
+            } else if (game.player.invulnerable <= 0) {
+              hitHazard(object);
+            }
+          }
+
+          if (object.y > H + 80) object.removed = true;
+        }
+        game.objects = game.objects.filter(object => !object.removed);
+
+        updateParticles(dt);
+
+        if (game.chapterTime >= chapter.duration) {
+          finishChapter();
+        }
+      }
+
+      function collectObject(object) {
+        object.removed = true;
+        game.score += 10;
+        game.collected += 1;
+        game.chapterCollected += 1;
+        game.statsByChapter[game.chapter] += 1;
+        game.flash = 0.12;
+        createBurst(object.x, object.y, COLORS.gold, 11);
+        game.floats.push({ x: object.x, y: object.y - 15, text: "+10", life: 0.85, color: COLORS.redDark });
+        soundEffect("collect");
+      }
+
+      function hitHazard(object) {
+        object.removed = true;
+        game.score = Math.max(0, game.score - 5);
+        game.hits += 1;
+        game.player.invulnerable = 1.2;
+        game.shake = 0.3;
+        createBurst(object.x, object.y, COLORS.inkSoft, 9);
+        game.floats.push({ x: object.x, y: object.y - 12, text: "-5 继续前进", life: 1.05, color: COLORS.redDark });
+        soundEffect("hit");
+      }
+
+      function createBurst(x, y, color, count) {
+        for (let index = 0; index < count; index += 1) {
+          const angle = (Math.PI * 2 * index) / count + Math.random() * 0.35;
+          const speed = 70 + Math.random() * 95;
+          game.particles.push({
+            x,
+            y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            life: 0.45 + Math.random() * 0.38,
+            maxLife: 0.83,
+            size: 2 + Math.random() * 4,
+            color
+          });
+        }
+      }
+
+      function updateParticles(dt) {
+        for (const particle of game.particles) {
+          particle.x += particle.vx * dt;
+          particle.y += particle.vy * dt;
+          particle.vy += 80 * dt;
+          particle.life -= dt;
+        }
+        game.particles = game.particles.filter(particle => particle.life > 0);
+
+        for (const float of game.floats) {
+          float.y -= 38 * dt;
+          float.life -= dt;
+        }
+        game.floats = game.floats.filter(float => float.life > 0);
+      }
+
+      function finishChapter() {
+        if (game.mode !== "playing") return;
+        game.score += 25;
+        game.mode = "quiz";
+        game.objects = [];
+        game.floats = [];
+        game.quizHadWrong = false;
+        showQuiz();
+        soundEffect("page");
+        updateToolButtons();
+      }
+
+      function showQuiz() {
+        const chapter = CHAPTERS[game.chapter];
+        quizKicker.textContent = `${chapter.kicker} · 荣光知识卡`;
+        quizQuestion.textContent = chapter.question;
+        quizFeedback.className = "quiz-feedback";
+        quizFeedback.textContent = `“${chapter.title}”已完成，章节奖励 +25。请选择正确答案。`;
+        quizContinueButton.hidden = true;
+        quizContinueButton.textContent = game.chapter === CHAPTERS.length - 1 ? "领取荣光纪念章" : "继续下一站";
+
+        quizProgress.replaceChildren();
+        CHAPTERS.forEach((_, index) => {
+          const marker = document.createElement("span");
+          if (index < game.chapter) marker.className = "done";
+          if (index === game.chapter) marker.className = "active";
+          quizProgress.appendChild(marker);
+        });
+
+        answerList.replaceChildren();
+        chapter.answers.forEach((answer, index) => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "answer-button";
+          button.textContent = `${String.fromCharCode(65 + index)}．${answer}`;
+          button.setAttribute("aria-label", `选项${String.fromCharCode(65 + index)}，${answer}`);
+          button.addEventListener("click", () => chooseAnswer(index, button));
+          answerList.appendChild(button);
+        });
+
+        showOnly("quiz");
+        const firstAnswer = answerList.querySelector("button");
+        if (firstAnswer) firstAnswer.focus();
+      }
+
+      function chooseAnswer(index, selectedButton) {
+        const chapter = CHAPTERS[game.chapter];
+        if (selectedButton.disabled) return;
+
+        if (index !== chapter.correct) {
+          game.quizHadWrong = true;
+          selectedButton.disabled = true;
+          selectedButton.classList.add("wrong");
+          quizFeedback.className = "quiz-feedback error";
+          quizFeedback.textContent = "这个答案还不对。别着急，再读一读题目，换一个答案试试。";
+          soundEffect("wrong");
+          return;
+        }
+
+        const answerButtons = [...answerList.querySelectorAll("button")];
+        answerButtons.forEach(button => { button.disabled = true; });
+        selectedButton.classList.add("correct");
+        if (!game.quizHadWrong) {
+          game.score += 50;
+          game.quizFirstCorrect += 1;
+        }
+        if (!saved.unlocked.includes(game.chapter)) {
+          saved.unlocked.push(game.chapter);
+          saved.unlocked.sort((a, b) => a - b);
+          saveState();
+        }
+        quizFeedback.className = "quiz-feedback success";
+        quizFeedback.textContent = `${game.quizHadWrong ? "答对了。" : "首次答对，荣光值 +50。"}${chapter.explanation}`;
+        quizContinueButton.hidden = false;
+        quizContinueButton.focus();
+        soundEffect("correct");
+      }
+
+      function continueAfterQuiz() {
+        if (quizContinueButton.hidden) return;
+        if (game.chapter < CHAPTERS.length - 1) {
+          startChapter(game.chapter + 1);
+        } else {
+          finishGame();
+        }
+      }
+
+      function medalLevel() {
+        if (game.score >= 600 && game.quizFirstCorrect === 3 && game.hits <= 3) return 3;
+        if (game.score >= 360 && game.quizFirstCorrect >= 2) return 2;
+        return 1;
+      }
+
+      function finishGame() {
+        game.mode = "results";
+        const level = medalLevel();
+        if (game.score > saved.best) {
+          saved.best = game.score;
+          saveState();
+        }
+
+        const resultStars = document.getElementById("resultStars");
+        resultStars.replaceChildren();
+        for (let index = 0; index < 3; index += 1) {
+          const star = document.createElement("span");
+          star.className = `star-shape${index < level ? " active" : ""}`;
+          resultStars.appendChild(star);
+        }
+        resultStars.setAttribute("aria-label", `获得${level}星荣光纪念章`);
+
+        const names = ["初心纪念章", "守护纪念章", "荣光纪念章"];
+        document.getElementById("resultsTitle").textContent = names[level - 1];
+        document.getElementById("resultScore").textContent = `荣光值 ${game.score}`;
+        document.getElementById("resultSummary").textContent = `收集 ${game.collected} 件 · 碰撞 ${game.hits} 次 · 首次答对 ${game.quizFirstCorrect}/3`;
+        document.getElementById("resultMessage").textContent = level === 3
+          ? "历史记在心中，责任担在肩上。和平之路已被你全部点亮。"
+          : level === 2
+            ? "你把守护与和平带过了三站，下一次向三星荣光出发。"
+            : "完成巡礼就是一份荣光。记住知识，再来点亮更多星火。";
+
+        showOnly("results");
+        updateToolButtons();
+        soundEffect("finish");
+        document.getElementById("replayButton").focus();
+      }
+
+      function showReview(returnTo = null) {
+        if (returnTo) previousScreen = returnTo;
+        game.mode = "review";
+        knowledgeList.replaceChildren();
+        CHAPTERS.forEach((chapter, index) => {
+          const unlocked = saved.unlocked.includes(index);
+          const card = document.createElement("article");
+          card.className = `knowledge-card${unlocked ? "" : " locked"}`;
+          card.dataset.number = String(index + 1);
+
+          const title = document.createElement("h3");
+          title.textContent = unlocked ? chapter.cardTitle : `第${index + 1}张知识卡尚未点亮`;
+          const text = document.createElement("p");
+          text.textContent = unlocked ? chapter.cardText : "完成对应巡礼站的知识问答后即可查看。";
+          card.append(title, text);
+          knowledgeList.appendChild(card);
+        });
+        showOnly("review");
+        updateToolButtons();
+        soundEffect("page");
+        document.getElementById("reviewCloseButton").focus();
+      }
+
+      function closeReview() {
+        if (previousScreen === "results") {
+          game.mode = "results";
+          showOnly("results");
+          updateToolButtons();
+          document.getElementById("resultReviewButton").focus();
+        } else {
+          goTitle();
+          document.getElementById("titleReviewButton").focus();
+        }
+      }
+
+      function showClearConfirmation() {
+        previousScreen = "title";
+        screens.confirm.hidden = false;
+        soundEffect("page");
+        document.getElementById("cancelClearButton").focus();
+      }
+
+      function cancelClear() {
+        screens.confirm.hidden = true;
+        document.getElementById("clearButton").focus();
+      }
+
+      function clearRecords() {
+        saved = { best: 0, sound: true, unlocked: [] };
+        saveState();
+        screens.confirm.hidden = true;
+        bestScoreLine.textContent = "最佳荣光值：0";
+        updateToolButtons();
+        ensureAudio();
+        soundEffect("page");
+        document.getElementById("startButton").focus();
+      }
+
+      function draw() {
+        ctx.save();
+        if (game.shake > 0) {
+          const strength = game.shake * 15;
+          ctx.translate((Math.random() - 0.5) * strength, (Math.random() - 0.5) * strength);
+        }
+
+        const displayChapter = game.mode === "title" || game.mode === "tutorial" ? 2 : game.chapter;
+        drawBackground(displayChapter);
+        drawRoad(displayChapter);
+        drawRibbon(displayChapter);
+
+        if (["playing", "paused", "quiz", "results", "review"].includes(game.mode)) {
+          for (const object of game.objects) drawObject(object);
+          for (const particle of game.particles) drawParticle(particle);
+          drawPlayer();
+          for (const float of game.floats) drawFloatingText(float);
+        } else {
+          drawTitleVehicle();
+        }
+
+        drawPrintTexture();
+
+        if (game.mode === "playing") {
+          drawHud();
+          drawChapterBanner();
+          if (game.chapterTime < 6) drawTouchGuide();
+        }
+
+        if (game.flash > 0) {
+          ctx.fillStyle = `rgba(239, 211, 139, ${game.flash * 0.7})`;
+          ctx.fillRect(0, 0, W, H);
+        }
+        ctx.restore();
+      }
+
+      function drawBackground(chapterIndex) {
+        const chapterProgress = game.mode === "playing" ? game.chapterTime / CHAPTERS[game.chapter].duration : 0.5;
+        const sky = ctx.createLinearGradient(0, 0, 0, H);
+        if (chapterIndex === 0) {
+          sky.addColorStop(0, "#d5bd84");
+          sky.addColorStop(0.42, "#dbc694");
+          sky.addColorStop(1, COLORS.paper);
+        } else if (chapterIndex === 1) {
+          sky.addColorStop(0, "#7899a0");
+          sky.addColorStop(0.48, "#b5b89c");
+          sky.addColorStop(1, COLORS.paper);
+        } else {
+          sky.addColorStop(0, "#6f969c");
+          sky.addColorStop(0.42, "#dbc080");
+          sky.addColorStop(1, COLORS.paperLight);
+        }
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, W, H);
+
+        drawSun(chapterIndex, chapterProgress);
+        drawCloudBands(chapterIndex);
+        drawMountainLayer(0.18, 258, chapterIndex === 1 ? COLORS.blueDark : COLORS.greenDeep, 0.85);
+        drawMountainLayer(0.34, 326, chapterIndex === 2 ? COLORS.redDark : COLORS.green, 0.68);
+
+        if (chapterIndex === 0) drawCitySilhouette();
+        if (chapterIndex === 1) drawRiverAndDam();
+        if (chapterIndex === 2) drawPeaceHorizon();
+      }
+
+      function drawSun(chapterIndex, progress) {
+        const radius = chapterIndex === 2 ? 82 : 55;
+        const x = chapterIndex === 0 ? 118 : chapterIndex === 1 ? 432 : 270;
+        const y = chapterIndex === 2 ? 174 - progress * 12 : 150;
+        ctx.save();
+        ctx.globalAlpha = chapterIndex === 1 ? 0.44 : 0.82;
+        ctx.fillStyle = COLORS.goldLight;
+        ctx.beginPath();
+        ctx.arc(x, y, radius, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "rgba(120, 29, 25, 0.26)";
+        ctx.lineWidth = 3;
+        ctx.stroke();
+        for (let index = 0; index < 18; index += 1) {
+          const angle = (Math.PI * 2 * index) / 18;
+          const inner = radius + 12;
+          const outer = radius + 25 + (index % 2) * 10;
+          ctx.beginPath();
+          ctx.moveTo(x + Math.cos(angle) * inner, y + Math.sin(angle) * inner);
+          ctx.lineTo(x + Math.cos(angle) * outer, y + Math.sin(angle) * outer);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      function drawCloudBands(chapterIndex) {
+        ctx.save();
+        ctx.globalAlpha = chapterIndex === 1 ? 0.32 : 0.19;
+        ctx.fillStyle = chapterIndex === 1 ? COLORS.greenDeep : COLORS.paperLight;
+        const drift = (idleTime * 5 + game.scroll * 0.025) % 660;
+        for (let row = 0; row < 3; row += 1) {
+          const y = 88 + row * 74;
+          const base = ((row * 211 - drift) % 660) - 80;
+          for (let repeat = 0; repeat < 2; repeat += 1) {
+            const x = base + repeat * 660;
+            ctx.beginPath();
+            ctx.ellipse(x, y, 74, 16, -0.08, 0, Math.PI * 2);
+            ctx.ellipse(x + 54, y - 9, 47, 21, 0.06, 0, Math.PI * 2);
+            ctx.ellipse(x + 103, y + 2, 63, 15, 0, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+        ctx.restore();
+      }
+
+      function drawMountainLayer(parallax, baseY, color, alpha) {
+        const offset = (game.scroll * parallax) % 220;
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.moveTo(-80, baseY + 70);
+        for (let index = -2; index < 7; index += 1) {
+          const x = index * 110 - offset + 100;
+          const peak = baseY - 55 - ((index * 37 + 90) % 90);
+          ctx.lineTo(x, baseY + 28);
+          ctx.lineTo(x + 55, peak);
+          ctx.lineTo(x + 110, baseY + 28);
+        }
+        ctx.lineTo(W + 80, H);
+        ctx.lineTo(-80, H);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.globalAlpha *= 0.26;
+        ctx.strokeStyle = COLORS.paperLight;
+        ctx.lineWidth = 2;
+        for (let index = -1; index < 7; index += 1) {
+          const x = index * 105 - offset;
+          ctx.beginPath();
+          ctx.moveTo(x, baseY + 38);
+          ctx.lineTo(x + 48, baseY - 24);
+          ctx.lineTo(x + 80, baseY + 20);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      function drawCitySilhouette() {
+        ctx.save();
+        ctx.translate(0, 235);
+        ctx.fillStyle = COLORS.redDark;
+        ctx.globalAlpha = 0.88;
+        const shift = (game.scroll * 0.1) % 180;
+        for (let repeat = -1; repeat < 4; repeat += 1) {
+          const x = repeat * 180 - shift;
+          ctx.fillRect(x + 8, 35, 54, 72);
+          ctx.fillRect(x + 68, 55, 42, 52);
+          ctx.fillRect(x + 119, 23, 52, 84);
+          ctx.fillRect(x + 132, 10, 25, 13);
+          ctx.beginPath();
+          ctx.moveTo(x + 8, 35);
+          ctx.lineTo(x + 35, 14);
+          ctx.lineTo(x + 62, 35);
+          ctx.fill();
+          ctx.beginPath();
+          ctx.moveTo(x + 119, 23);
+          ctx.lineTo(x + 145, 0);
+          ctx.lineTo(x + 171, 23);
+          ctx.fill();
+        }
+        ctx.fillStyle = COLORS.paperLight;
+        ctx.globalAlpha = 0.25;
+        for (let x = 22; x < W; x += 44) ctx.fillRect(x, 73, 8, 19);
+        ctx.restore();
+      }
+
+      function drawRiverAndDam() {
+        ctx.save();
+        ctx.globalAlpha = 0.62;
+        ctx.fillStyle = COLORS.blueDark;
+        ctx.beginPath();
+        ctx.moveTo(0, 312);
+        for (let x = 0; x <= W; x += 18) {
+          ctx.lineTo(x, 312 + Math.sin(x * 0.04 + game.scroll * 0.012) * 9);
+        }
+        ctx.lineTo(W, 430);
+        ctx.lineTo(0, 430);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = COLORS.greenDeep;
+        ctx.globalAlpha = 0.82;
+        ctx.fillRect(0, 342, 178, 41);
+        ctx.fillRect(362, 342, 178, 41);
+        for (let x = 10; x < 170; x += 28) {
+          ctx.fillStyle = x % 56 ? COLORS.paper : COLORS.red;
+          ctx.fillRect(x, 330, 20, 14);
+        }
+        for (let x = 372; x < 530; x += 28) {
+          ctx.fillStyle = x % 56 ? COLORS.red : COLORS.paper;
+          ctx.fillRect(x, 330, 20, 14);
+        }
+        ctx.restore();
+      }
+
+      function drawPeaceHorizon() {
+        ctx.save();
+        ctx.fillStyle = COLORS.redDark;
+        ctx.globalAlpha = 0.7;
+        ctx.fillRect(250, 245, 40, 82);
+        ctx.beginPath();
+        ctx.moveTo(232, 245);
+        ctx.lineTo(270, 187);
+        ctx.lineTo(308, 245);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = COLORS.goldLight;
+        ctx.globalAlpha = 0.82;
+        drawStarPath(ctx, 270, 218, 13, 6);
+        ctx.fill();
+
+        for (const bird of distantBirds) {
+          const flap = Math.sin(idleTime * 3 + bird.phase) * 3;
+          ctx.strokeStyle = COLORS.greenDeep;
+          ctx.globalAlpha = 0.5;
+          ctx.lineWidth = 2.5 * bird.scale;
+          ctx.beginPath();
+          ctx.moveTo(bird.x - 10 * bird.scale, bird.y);
+          ctx.quadraticCurveTo(bird.x - 4 * bird.scale, bird.y - 7 * bird.scale - flap, bird.x, bird.y);
+          ctx.quadraticCurveTo(bird.x + 5 * bird.scale, bird.y - 7 * bird.scale + flap, bird.x + 11 * bird.scale, bird.y);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      function drawRoad(chapterIndex) {
+        ctx.save();
+        ctx.fillStyle = chapterIndex === 1 ? "#a49c78" : "#b8aa80";
+        ctx.beginPath();
+        ctx.moveTo(116, ROAD_TOP);
+        ctx.lineTo(424, ROAD_TOP);
+        ctx.lineTo(506, ROAD_BOTTOM);
+        ctx.lineTo(34, ROAD_BOTTOM);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = COLORS.greenDeep;
+        ctx.globalAlpha = 0.65;
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.moveTo(116, ROAD_TOP);
+        ctx.lineTo(34, ROAD_BOTTOM);
+        ctx.moveTo(424, ROAD_TOP);
+        ctx.lineTo(506, ROAD_BOTTOM);
+        ctx.stroke();
+
+        ctx.setLineDash([24, 22]);
+        ctx.lineDashOffset = game.scroll % 46;
+        ctx.strokeStyle = "rgba(248, 239, 215, 0.62)";
+        ctx.lineWidth = 4;
+        [210, 330].forEach(xBottom => {
+          const xTop = 270 + (xBottom - 270) * 0.62;
+          ctx.beginPath();
+          ctx.moveTo(xTop, ROAD_TOP);
+          ctx.lineTo(xBottom, ROAD_BOTTOM);
+          ctx.stroke();
+        });
+        ctx.setLineDash([]);
+
+        ctx.globalAlpha = 0.16;
+        ctx.strokeStyle = COLORS.ink;
+        ctx.lineWidth = 1.2;
+        for (let y = ROAD_TOP + 20; y < ROAD_BOTTOM; y += 34) {
+          const jitter = Math.sin(y * 0.12 + game.scroll * 0.01) * 14;
+          ctx.beginPath();
+          ctx.moveTo(75 + jitter, y);
+          ctx.lineTo(465 - jitter * 0.4, y + 5);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      function drawRibbon(chapterIndex) {
+        ctx.save();
+        const time = idleTime * 0.7 + game.scroll * 0.004;
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        ctx.strokeStyle = COLORS.redDark;
+        ctx.globalAlpha = 0.28;
+        ctx.lineWidth = 20;
+        ctx.beginPath();
+        for (let y = -30; y <= H + 30; y += 18) {
+          const x = 66 + Math.sin(y * 0.014 + time) * 25 + chapterIndex * 4;
+          if (y === -30) ctx.moveTo(x + 4, y + 5);
+          else ctx.lineTo(x + 4, y + 5);
+        }
+        ctx.stroke();
+
+        ctx.strokeStyle = COLORS.red;
+        ctx.globalAlpha = 0.9;
+        ctx.lineWidth = 14;
+        ctx.beginPath();
+        for (let y = -30; y <= H + 30; y += 18) {
+          const x = 66 + Math.sin(y * 0.014 + time) * 25 + chapterIndex * 4;
+          if (y === -30) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        ctx.strokeStyle = COLORS.goldLight;
+        ctx.globalAlpha = 0.55;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        for (let y = -30; y <= H + 30; y += 18) {
+          const x = 62 + Math.sin(y * 0.014 + time) * 25 + chapterIndex * 4;
+          if (y === -30) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawObject(object) {
+        ctx.save();
+        ctx.translate(object.x, object.y + Math.sin(object.bob + object.age * 4) * (object.kind === "collectible" ? 3 : 1));
+        if (object.kind === "collectible") {
+          ctx.rotate(Math.sin(object.spin) * 0.07);
+          drawCollectible(object.type);
+        } else {
+          drawHazard(object.type);
+        }
+        ctx.restore();
+      }
+
+      function drawCollectible(type) {
+        ctx.save();
+        ctx.shadowColor = "rgba(239, 211, 139, 0.58)";
+        ctx.shadowBlur = 12;
+
+        if (["date1927", "date8", "date1"].includes(type)) {
+          ctx.fillStyle = COLORS.redDark;
+          roughCircle(0, 0, type === "date1927" ? 34 : 28);
+          ctx.fill();
+          ctx.lineWidth = 3;
+          ctx.strokeStyle = COLORS.goldLight;
+          ctx.stroke();
+          ctx.fillStyle = COLORS.paperLight;
+          ctx.font = `900 ${type === "date1927" ? 16 : 23}px "Kaiti SC", "KaiTi", serif`;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(type === "date1927" ? "1927" : type === "date8" ? "8" : "1", 0, 1);
+        } else if (type === "spark") {
+          ctx.fillStyle = COLORS.gold;
+          drawStarPath(ctx, 0, 0, 30, 13);
+          ctx.fill();
+          ctx.strokeStyle = COLORS.redDark;
+          ctx.lineWidth = 3;
+          ctx.stroke();
+          ctx.fillStyle = COLORS.red;
+          drawStarPath(ctx, 0, 1, 13, 5);
+          ctx.fill();
+        } else if (type === "water") {
+          ctx.fillStyle = COLORS.paperLight;
+          roundRectPath(ctx, -19, -28, 38, 56, 7);
+          ctx.fill();
+          ctx.strokeStyle = COLORS.greenDeep;
+          ctx.lineWidth = 3;
+          ctx.stroke();
+          ctx.fillStyle = COLORS.blueDark;
+          ctx.fillRect(-14, -10, 28, 25);
+          ctx.fillStyle = COLORS.red;
+          ctx.fillRect(-6, -36, 12, 10);
+          ctx.fillStyle = COLORS.paperLight;
+          ctx.font = "900 14px serif";
+          ctx.textAlign = "center";
+          ctx.fillText("水", 0, 8);
+        } else if (type === "medical") {
+          ctx.fillStyle = COLORS.paperLight;
+          roundRectPath(ctx, -29, -22, 58, 44, 5);
+          ctx.fill();
+          ctx.strokeStyle = COLORS.greenDeep;
+          ctx.lineWidth = 3;
+          ctx.stroke();
+          ctx.strokeStyle = COLORS.green;
+          ctx.lineWidth = 5;
+          ctx.beginPath();
+          ctx.arc(0, -23, 12, Math.PI, 0);
+          ctx.stroke();
+          ctx.fillStyle = COLORS.red;
+          ctx.fillRect(-5, -14, 10, 28);
+          ctx.fillRect(-14, -5, 28, 10);
+        } else if (type === "tent") {
+          ctx.fillStyle = COLORS.green;
+          ctx.beginPath();
+          ctx.moveTo(-33, 24);
+          ctx.lineTo(0, -31);
+          ctx.lineTo(33, 24);
+          ctx.closePath();
+          ctx.fill();
+          ctx.strokeStyle = COLORS.greenDeep;
+          ctx.lineWidth = 3;
+          ctx.stroke();
+          ctx.fillStyle = COLORS.paper;
+          ctx.beginPath();
+          ctx.moveTo(-10, 24);
+          ctx.lineTo(0, -5);
+          ctx.lineTo(10, 24);
+          ctx.closePath();
+          ctx.fill();
+        } else if (type === "dove") {
+          ctx.fillStyle = COLORS.paperLight;
+          ctx.strokeStyle = COLORS.greenDeep;
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.moveTo(-30, 7);
+          ctx.quadraticCurveTo(-8, -2, -1, -27);
+          ctx.quadraticCurveTo(8, -7, 8, 1);
+          ctx.quadraticCurveTo(20, -9, 32, -2);
+          ctx.quadraticCurveTo(20, 6, 10, 9);
+          ctx.quadraticCurveTo(3, 24, -15, 18);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = COLORS.red;
+          ctx.beginPath();
+          ctx.arc(15, -1, 2.5, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (type === "sprout") {
+          ctx.strokeStyle = COLORS.greenDeep;
+          ctx.lineWidth = 5;
+          ctx.beginPath();
+          ctx.moveTo(0, 28);
+          ctx.quadraticCurveTo(1, 2, -2, -14);
+          ctx.stroke();
+          ctx.fillStyle = COLORS.green;
+          ctx.beginPath();
+          ctx.ellipse(-15, -13, 17, 9, 0.55, 0, Math.PI * 2);
+          ctx.ellipse(14, -25, 17, 9, -0.55, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = COLORS.paper;
+          ctx.beginPath();
+          ctx.ellipse(0, 28, 26, 8, 0, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (type === "sun") {
+          ctx.strokeStyle = COLORS.redDark;
+          ctx.lineWidth = 3;
+          for (let index = 0; index < 12; index += 1) {
+            const angle = (Math.PI * 2 * index) / 12;
+            ctx.beginPath();
+            ctx.moveTo(Math.cos(angle) * 24, Math.sin(angle) * 24);
+            ctx.lineTo(Math.cos(angle) * 34, Math.sin(angle) * 34);
+            ctx.stroke();
+          }
+          ctx.fillStyle = COLORS.goldLight;
+          ctx.beginPath();
+          ctx.arc(0, 0, 23, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      function drawHazard(type) {
+        ctx.save();
+        ctx.shadowColor = "rgba(23, 35, 27, 0.25)";
+        ctx.shadowBlur = 5;
+        ctx.shadowOffsetY = 5;
+        if (type === "stone") {
+          ctx.fillStyle = "#5a594b";
+          ctx.strokeStyle = COLORS.ink;
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(-31, 20);
+          ctx.lineTo(-25, -12);
+          ctx.lineTo(-8, -29);
+          ctx.lineTo(22, -20);
+          ctx.lineTo(33, 14);
+          ctx.lineTo(14, 29);
+          ctx.lineTo(-18, 27);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.strokeStyle = "rgba(239, 226, 189, 0.38)";
+          ctx.beginPath();
+          ctx.moveTo(-14, -15);
+          ctx.lineTo(10, -8);
+          ctx.lineTo(20, 10);
+          ctx.stroke();
+        } else if (type === "puddle") {
+          ctx.fillStyle = COLORS.blueDark;
+          ctx.globalAlpha = 0.83;
+          ctx.beginPath();
+          ctx.ellipse(0, 4, 42, 21, 0.08, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = COLORS.paperLight;
+          ctx.globalAlpha = 0.54;
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.ellipse(-7, 0, 19, 7, 0, 0, Math.PI * 1.45);
+          ctx.stroke();
+        } else if (type === "barrier") {
+          ctx.fillStyle = COLORS.greenDeep;
+          ctx.fillRect(-34, 20, 9, 24);
+          ctx.fillRect(25, 20, 9, 24);
+          ctx.fillStyle = COLORS.red;
+          ctx.fillRect(-39, -15, 78, 28);
+          ctx.strokeStyle = COLORS.paperLight;
+          ctx.lineWidth = 7;
+          for (let x = -30; x <= 28; x += 24) {
+            ctx.beginPath();
+            ctx.moveTo(x - 5, 11);
+            ctx.lineTo(x + 9, -13);
+            ctx.stroke();
+          }
+          ctx.strokeStyle = COLORS.greenDeep;
+          ctx.lineWidth = 3;
+          ctx.strokeRect(-39, -15, 78, 28);
+        } else if (type === "storm") {
+          ctx.fillStyle = COLORS.greenDeep;
+          ctx.beginPath();
+          ctx.arc(-19, 0, 20, Math.PI, 0);
+          ctx.arc(5, -8, 27, Math.PI, 0);
+          ctx.arc(27, 4, 18, Math.PI, 0);
+          ctx.lineTo(36, 18);
+          ctx.lineTo(-39, 18);
+          ctx.closePath();
+          ctx.fill();
+          ctx.strokeStyle = COLORS.blue;
+          ctx.lineWidth = 4;
+          for (let x = -23; x <= 23; x += 23) {
+            ctx.beginPath();
+            ctx.moveTo(x, 24);
+            ctx.lineTo(x - 6, 39);
+            ctx.stroke();
+          }
+        }
+        ctx.restore();
+      }
+
+      function drawPlayer() {
+        const blink = game.player.invulnerable > 0 && Math.floor(game.player.invulnerable * 12) % 2 === 0;
+        if (blink) return;
+        ctx.save();
+        ctx.translate(game.player.x, PLAYER_Y);
+        ctx.rotate(game.player.lean * 0.09);
+
+        ctx.globalAlpha = 0.3;
+        ctx.fillStyle = COLORS.ink;
+        ctx.beginPath();
+        ctx.ellipse(0, 52, 51, 15, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+
+        ctx.fillStyle = COLORS.ink;
+        roundRectPath(ctx, -45, 18, 16, 42, 7);
+        ctx.fill();
+        roundRectPath(ctx, 29, 18, 16, 42, 7);
+        ctx.fill();
+
+        ctx.fillStyle = COLORS.green;
+        roundRectPath(ctx, -44, -33, 88, 86, 16);
+        ctx.fill();
+        ctx.strokeStyle = COLORS.greenDeep;
+        ctx.lineWidth = 4;
+        ctx.stroke();
+
+        ctx.fillStyle = "#5e765f";
+        ctx.beginPath();
+        ctx.moveTo(-31, -34);
+        ctx.lineTo(-20, -63);
+        ctx.lineTo(20, -63);
+        ctx.lineTo(31, -34);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = COLORS.blue;
+        ctx.globalAlpha = 0.8;
+        ctx.beginPath();
+        ctx.moveTo(-22, -38);
+        ctx.lineTo(-14, -56);
+        ctx.lineTo(14, -56);
+        ctx.lineTo(22, -38);
+        ctx.closePath();
+        ctx.fill();
+        ctx.globalAlpha = 1;
+
+        ctx.fillStyle = COLORS.red;
+        ctx.fillRect(-38, -2, 76, 25);
+        ctx.fillStyle = COLORS.paperLight;
+        ctx.font = "900 17px \"Kaiti SC\", \"KaiTi\", serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("巡礼号", 0, 11);
+
+        ctx.fillStyle = COLORS.gold;
+        drawStarPath(ctx, 0, 36, 12, 5);
+        ctx.fill();
+
+        ctx.fillStyle = COLORS.goldLight;
+        ctx.beginPath();
+        ctx.arc(-30, 41, 6, 0, Math.PI * 2);
+        ctx.arc(30, 41, 6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawTitleVehicle() {
+        const savedX = game.player.x;
+        const savedLean = game.player.lean;
+        game.player.x = 270 + Math.sin(idleTime * 0.7) * 7;
+        game.player.lean = Math.sin(idleTime * 0.9) * 0.2;
+        ctx.save();
+        ctx.translate(0, 60 + Math.sin(idleTime * 1.3) * 3);
+        drawPlayer();
+        ctx.restore();
+        game.player.x = savedX;
+        game.player.lean = savedLean;
+      }
+
+      function drawParticle(particle) {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, particle.life / particle.maxLife);
+        ctx.fillStyle = particle.color;
+        ctx.translate(particle.x, particle.y);
+        ctx.rotate(particle.x * 0.03);
+        ctx.fillRect(-particle.size / 2, -particle.size / 2, particle.size, particle.size);
+        ctx.restore();
+      }
+
+      function drawFloatingText(float) {
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, float.life * 2);
+        ctx.fillStyle = float.color;
+        ctx.strokeStyle = COLORS.paperLight;
+        ctx.lineWidth = 4;
+        ctx.font = "900 19px \"Kaiti SC\", \"KaiTi\", serif";
+        ctx.textAlign = "center";
+        ctx.strokeText(float.text, float.x, float.y);
+        ctx.fillText(float.text, float.x, float.y);
+        ctx.restore();
+      }
+
+      function drawHud() {
+        const chapter = CHAPTERS[game.chapter];
+        const remaining = Math.max(0, Math.ceil(chapter.duration - game.chapterTime));
+        const progress = Math.min(1, game.chapterTime / chapter.duration);
+
+        ctx.save();
+        ctx.fillStyle = "rgba(28, 48, 35, 0.94)";
+        ctx.fillRect(0, 0, W, 128);
+        ctx.fillStyle = COLORS.red;
+        ctx.fillRect(0, 119, W * progress, 9);
+        ctx.fillStyle = "rgba(239, 211, 139, 0.25)";
+        ctx.fillRect(W * progress, 119, W * (1 - progress), 9);
+
+        ctx.fillStyle = COLORS.goldLight;
+        ctx.font = "700 14px \"Kaiti SC\", \"KaiTi\", serif";
+        ctx.textAlign = "left";
+        ctx.fillText(`${chapter.kicker} · ${chapter.title}`, 22, 32);
+
+        ctx.fillStyle = COLORS.paperLight;
+        ctx.font = "900 25px \"Kaiti SC\", \"KaiTi\", serif";
+        ctx.fillText(`荣光值 ${game.score}`, 22, 64);
+
+        ctx.font = "700 15px \"Songti SC\", serif";
+        ctx.fillStyle = "rgba(248, 239, 215, 0.82)";
+        ctx.fillText(`本章收集 ${game.chapterCollected}/${chapter.target}`, 22, 91);
+
+        ctx.textAlign = "right";
+        ctx.font = "900 28px \"Kaiti SC\", \"KaiTi\", serif";
+        ctx.fillStyle = COLORS.goldLight;
+        ctx.fillText(`${remaining}秒`, 510, 82);
+        ctx.restore();
+      }
+
+      function drawChapterBanner() {
+        if (game.bannerTime <= 0) return;
+        const chapter = CHAPTERS[game.chapter];
+        const inProgress = Math.min(1, (3.15 - game.bannerTime) / 0.5);
+        const outProgress = game.bannerTime < 0.55 ? game.bannerTime / 0.55 : 1;
+        const alpha = Math.min(inProgress, outProgress);
+        const y = 292 + (1 - inProgress) * 25;
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = "rgba(248, 239, 215, 0.94)";
+        ctx.fillRect(60, y, 420, 132);
+        ctx.strokeStyle = COLORS.redDark;
+        ctx.lineWidth = 4;
+        ctx.strokeRect(60, y, 420, 132);
+        ctx.fillStyle = COLORS.red;
+        ctx.fillRect(60, y, 12, 132);
+        ctx.fillRect(468, y, 12, 132);
+        ctx.fillStyle = COLORS.redDark;
+        ctx.font = "700 17px \"Kaiti SC\", \"KaiTi\", serif";
+        ctx.textAlign = "center";
+        ctx.fillText(chapter.kicker, 270, y + 30);
+        ctx.fillStyle = COLORS.greenDeep;
+        ctx.font = "900 40px \"Kaiti SC\", \"KaiTi\", serif";
+        ctx.fillText(chapter.title, 270, y + 76);
+        ctx.fillStyle = COLORS.inkSoft;
+        ctx.font = "700 16px \"Songti SC\", serif";
+        ctx.fillText(chapter.subtitle, 270, y + 107);
+        ctx.restore();
+      }
+
+      function drawTouchGuide() {
+        const alpha = Math.max(0, Math.min(0.58, (6 - game.chapterTime) / 4));
+        if (alpha <= 0) return;
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = COLORS.greenDeep;
+        roundRectPath(ctx, 91, 877, 358, 44, 4);
+        ctx.fill();
+        ctx.fillStyle = COLORS.paperLight;
+        ctx.font = "700 15px \"Kaiti SC\", \"KaiTi\", serif";
+        ctx.textAlign = "center";
+        ctx.fillText("点按左、中、右车道 · 或左右滑动", 270, 904);
+        ctx.restore();
+      }
+
+      function drawPrintTexture() {
+        ctx.save();
+        for (const speck of paperSpecks) {
+          ctx.globalAlpha = speck.a;
+          ctx.fillStyle = speck.x % 3 === 0 ? COLORS.redDark : COLORS.ink;
+          ctx.beginPath();
+          ctx.arc(speck.x, speck.y, speck.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 0.07;
+        ctx.strokeStyle = COLORS.ink;
+        ctx.lineWidth = 1;
+        for (let y = 8; y < H; y += 17) {
+          ctx.beginPath();
+          ctx.moveTo(0, y + Math.sin(y) * 2);
+          ctx.lineTo(W, y + Math.cos(y * 0.7) * 2);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      function roughCircle(x, y, radius) {
+        ctx.beginPath();
+        for (let index = 0; index <= 20; index += 1) {
+          const angle = (Math.PI * 2 * index) / 20;
+          const wobble = radius + Math.sin(index * 4.7) * 1.7;
+          const px = x + Math.cos(angle) * wobble;
+          const py = y + Math.sin(angle) * wobble;
+          if (index === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+      }
+
+      function roundRectPath(context, x, y, width, height, radius) {
+        const r = Math.min(radius, width / 2, height / 2);
+        context.beginPath();
+        context.moveTo(x + r, y);
+        context.arcTo(x + width, y, x + width, y + height, r);
+        context.arcTo(x + width, y + height, x, y + height, r);
+        context.arcTo(x, y + height, x, y, r);
+        context.arcTo(x, y, x + width, y, r);
+        context.closePath();
+      }
+
+      function drawStarPath(context, x, y, outerRadius, innerRadius) {
+        context.beginPath();
+        for (let index = 0; index < 10; index += 1) {
+          const radius = index % 2 === 0 ? outerRadius : innerRadius;
+          const angle = -Math.PI / 2 + (Math.PI * index) / 5;
+          const px = x + Math.cos(angle) * radius;
+          const py = y + Math.sin(angle) * radius;
+          if (index === 0) context.moveTo(px, py);
+          else context.lineTo(px, py);
+        }
+        context.closePath();
+      }
+
+      function frame(now) {
+        const delta = Math.min(0.25, Math.max(0, (now - lastTime) / 1000));
+        lastTime = now;
+        accumulator += delta;
+        while (accumulator >= STEP) {
+          update(STEP);
+          accumulator -= STEP;
+        }
+        draw();
+        requestAnimationFrame(frame);
+      }
+
+      function bindEvents() {
+        soundButton.addEventListener("click", toggleSound);
+        pauseButton.addEventListener("click", pauseGame);
+        document.getElementById("startButton").addEventListener("click", showTutorial);
+        document.getElementById("departButton").addEventListener("click", startGame);
+        document.getElementById("tutorialBackButton").addEventListener("click", goTitle);
+        document.getElementById("titleReviewButton").addEventListener("click", () => showReview("title"));
+        document.getElementById("clearButton").addEventListener("click", showClearConfirmation);
+        document.getElementById("confirmClearButton").addEventListener("click", clearRecords);
+        document.getElementById("cancelClearButton").addEventListener("click", cancelClear);
+        quizContinueButton.addEventListener("click", continueAfterQuiz);
+        document.getElementById("resumeButton").addEventListener("click", resumeGame);
+        document.getElementById("pauseRestartButton").addEventListener("click", startGame);
+        document.getElementById("pauseHomeButton").addEventListener("click", goTitle);
+        document.getElementById("replayButton").addEventListener("click", startGame);
+        document.getElementById("resultReviewButton").addEventListener("click", () => showReview("results"));
+        document.getElementById("resultHomeButton").addEventListener("click", goTitle);
+        document.getElementById("reviewCloseButton").addEventListener("click", closeReview);
+
+        window.addEventListener("resize", setupCanvas);
+        window.addEventListener("keydown", event => {
+          const key = event.key.toLowerCase();
+          if (["arrowleft", "arrowright", "a", "d", " "].includes(key)) event.preventDefault();
+          if (game.mode === "playing") {
+            if (key === "arrowleft" || key === "a") movePlayer(-1);
+            if (key === "arrowright" || key === "d") movePlayer(1);
+            if (key === " ") pauseGame();
+          } else if (game.mode === "paused" && key === " ") {
+            resumeGame();
+          }
+        });
+
+        canvas.addEventListener("pointerdown", event => {
+          if (game.mode !== "playing") return;
+          pointerStart = { x: event.clientX, y: event.clientY };
+          canvas.setPointerCapture?.(event.pointerId);
+          event.preventDefault();
+        });
+
+        canvas.addEventListener("pointerup", event => {
+          if (game.mode !== "playing" || !pointerStart) return;
+          const dx = event.clientX - pointerStart.x;
+          const dy = event.clientY - pointerStart.y;
+          if (Math.abs(dx) > 34 && Math.abs(dx) > Math.abs(dy)) {
+            movePlayer(Math.sign(dx));
+          } else {
+            const rect = canvas.getBoundingClientRect();
+            const relativeX = (event.clientX - rect.left) / rect.width;
+            selectLane(Math.min(2, Math.floor(relativeX * 3)));
+          }
+          pointerStart = null;
+          event.preventDefault();
+        });
+
+        canvas.addEventListener("pointercancel", () => {
+          pointerStart = null;
+        });
+
+        document.addEventListener("visibilitychange", () => {
+          if (document.hidden && game.mode === "playing") pauseGame();
+        });
+      }
+
+      setupCanvas();
+      bindEvents();
+      goTitle();
+      updateToolButtons();
+      requestAnimationFrame(frame);
+    })();
+  </script>
+</body>
+</html>
